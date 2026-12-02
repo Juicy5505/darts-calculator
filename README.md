@@ -55,7 +55,8 @@ To put it on your iPhone (needs a Mac with Xcode 16 or later; a free Apple ID wo
 
 1. Open `ios/CricketDarts/CricketDarts.xcodeproj` in Xcode.
 2. Select the **CricketDarts** target → **Signing & Capabilities** → choose your Apple ID under **Team**. If Xcode says the bundle identifier is taken, change `com.juicy5505.CricketDarts` to something unique.
-3. Plug in your iPhone, pick it as the run destination, and press **Run**. The first time, on the phone go to **Settings → General → VPN & Device Management** and trust your developer certificate.
+3. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**, restart when asked, and confirm the prompt after it restarts. (The setting appears after you first connect the phone to Xcode.)
+4. Plug in your iPhone, pick it as the run destination, and press **Run**. The first time, on the phone go to **Settings → General → VPN & Device Management** and trust your developer certificate.
 
 With a free Apple ID, apps installed this way stop opening after 7 days; press Run again to reinstall. A paid Apple Developer account removes that limit and allows TestFlight/App Store distribution.
 

@@ -35,8 +35,12 @@ self.addEventListener('fetch', (event) => {
   const networkPromise = fetch(event.request).then(async (res) => {
     if (res && res.ok && new URL(event.request.url).origin === location.origin) {
       const copy = res.clone(); // clone before the original body can be consumed
-      const cache = await caches.open(CACHE);
-      await cache.put(event.request, copy);
+      try {
+        const cache = await caches.open(CACHE);
+        await cache.put(event.request, copy);
+      } catch (e) {
+        // Caching is optional (e.g. storage full); still return the network response.
+      }
     }
     return res;
   });

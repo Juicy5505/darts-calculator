@@ -389,7 +389,7 @@
       if ('wakeLock' in navigator && !wakeLock) {
         const lock = await navigator.wakeLock.request('screen');
         // The user may have left Watch while the request was pending.
-        if (location.hash !== '#watch') { lock.release().catch(() => {}); return; }
+        if (location.hash !== '#watch' || !state) { lock.release().catch(() => {}); return; }
         wakeLock = lock;
         wakeLock.addEventListener('release', () => { wakeLock = null; });
       }
