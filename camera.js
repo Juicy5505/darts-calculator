@@ -501,6 +501,7 @@
     $('cam-adjust').hidden = mode === 'calibrate';
     if (s) {
       const team = s.teams[s.turn];
+      if (app.teamColor) $('cam').style.setProperty('--team', app.teamColor(s.turn));
       $('cam-turn').textContent = s.winner !== null ? `${s.teams[s.winner].name} wins!` : team.name;
       $('cam-dots').innerHTML = Array.from({ length: 3 }, (_, i) => `<span class="dot${i < s.darts.length ? ' used' : ''}"></span>`).join('');
       $('cam-undo').disabled = !app.canUndo();

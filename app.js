@@ -8,7 +8,14 @@
   const MAX_TEAMS = 4;
   const DARTS_PER_TURN = 3;
 
+  const TEAM_COLORS = ['#e8473b', '#3a9bdc', '#e5a93b', '#a970e6']; // red, blue, amber, purple
   const $ = (id) => document.getElementById(id);
+  // A team keeps its colour through rematches (stored as `color` on the team); setup chips use position.
+  const teamColor = (i) => {
+    const c = state && state.teams[i] && Number.isInteger(state.teams[i].color) ? state.teams[i].color : i;
+    return TEAM_COLORS[c % TEAM_COLORS.length];
+  };
+  const setupColor = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
   const label = (t) => (t === 25 ? 'Bull' : String(t));
   const short = (t) => (t === 25 ? 'B' : String(t));
 
@@ -33,12 +40,14 @@
     usePoints: state ? state.usePoints : false,
   };
 
-  function newGame(names, usePoints) {
+  function newGame(names, usePoints, colors = names.map((_, i) => i)) {
     return {
-      teams: names.map((name) => ({
+      teams: names.map((name, i) => ({
         name,
+        color: colors[i],
         marks: Object.fromEntries(TARGETS.map((t) => [t, 0])),
         points: 0,
+        counted: 0, // marks that counted (closing + scoring), for marks-per-round
       })),
       usePoints,
       turn: 0,
@@ -101,6 +110,7 @@
         team.points += scored;
       }
     }
+    team.counted = (team.counted || 0) + Math.min(m, needed) + (scored ? extra : 0);
     state.darts.push({ t, m, scored });
     state.winner = checkWinner();
     if (state.winner === null && state.darts.length >= DARTS_PER_TURN) {
@@ -134,12 +144,32 @@
   }
 
   // ---------- rendering helpers ----------
-  function markSvg(n) {
+  /** Chalk mark. Strokes numbered above `from` get the draw-in animation. */
+  function markSvg(n, from = n) {
     if (!n) return '';
-    const parts = ['<line x1="22" y1="78" x2="78" y2="22"/>'];
-    if (n >= 2) parts.push('<line x1="22" y1="22" x2="78" y2="78"/>');
-    if (n >= 3) parts.push('<circle cx="50" cy="50" r="42"/>');
+    const shapes = [
+      '<line x1="22" y1="78" x2="78" y2="22" pathLength="1"',
+      '<line x1="22" y1="22" x2="78" y2="78" pathLength="1"',
+      '<circle cx="50" cy="50" r="42" pathLength="1" transform="rotate(-90 50 50)"',
+    ];
+    const parts = shapes.slice(0, Math.min(n, 3)).map((sh, k) =>
+      `${sh}${k >= from ? ` class="draw" style="animation-delay:${(k - from) * 0.12}s"` : ''}/>`);
     return `<svg class="mark m${n}" viewBox="0 0 100 100" aria-label="${n} mark${n > 1 ? 's' : ''}">${parts.join('')}</svg>`;
+  }
+
+  // Marks as last rendered, so only new strokes animate.
+  let shownMarks = null;
+  function marksBefore() {
+    const before = shownMarks;
+    shownMarks = state.teams.map((t) => ({ ...t.marks }));
+    if (!before || before.length !== state.teams.length) return state.teams.map((t) => ({ ...t.marks }));
+    return before;
+  }
+
+  /** Marks per round: counted marks / rounds this team has started. */
+  function mpr(i) {
+    const rounds = Math.max(1, state.round - (i > state.turn ? 1 : 0));
+    return ((state.teams[i].counted || 0) / rounds).toFixed(1);
   }
 
   function esc(s) {
@@ -148,7 +178,7 @@
 
   // Builds the scoreboard grid. Two teams use the classic chalkboard layout
   // (team | number | team); more teams put numbers first.
-  function boardHtml({ showPoints }) {
+  function boardHtml({ showPoints, before = null, showMpr = false }) {
     const teams = state.teams;
     const twoUp = teams.length === 2;
     const order = twoUp ? ['t0', 'num', 't1'] : ['num', ...teams.map((_, i) => 't' + i)];
@@ -160,7 +190,10 @@
       }
       const i = +c.slice(1);
       const active = i === state.turn && state.winner === null;
-      return `<div class="cell marks${active ? ' active' : ''}${isDead(t) ? ' dead' : ''}">${markSvg(teams[i].marks[t])}</div>`;
+      const n = teams[i].marks[t];
+      const prevN = before ? Math.min(before[i][t] ?? n, n) : n;
+      const closedNow = prevN < 3 && n >= 3;
+      return `<div class="cell marks${active ? ' active' : ''}${isDead(t) ? ' dead' : ''}${closedNow ? ' closed-now' : ''}" style="--team:${teamColor(i)}">${markSvg(n, prevN)}</div>`;
     };
 
     const rows = 1 + TARGETS.length + (showPoints ? 1 : 0);
@@ -171,7 +204,8 @@
       const i = +c.slice(1);
       const active = i === state.turn && state.winner === null;
       const win = state.winner === i;
-      return `<div class="cell head team-name${active ? ' active' : ''}${win ? ' win' : ''}"><span>${esc(teams[i].name)}</span></div>`;
+      const sub = showMpr ? `<small>${mpr(i)} MPR</small>` : '';
+      return `<div class="cell head team-name${active ? ' active' : ''}${win ? ' win' : ''}" style="--team:${teamColor(i)}"><span>${esc(teams[i].name)}</span>${sub}</div>`;
     }).join('');
     for (const t of TARGETS) html += order.map((c) => cell(c, t)).join('');
     if (showPoints) {
@@ -232,7 +266,8 @@
   function renderSetup() {
     const wrap = $('team-inputs');
     wrap.innerHTML = setupDraft.names.map((n, i) => `
-      <div class="team-row">
+      <div class="team-row" style="--team:${setupColor(i)}">
+        <i class="chip" aria-hidden="true"></i>
         <input class="team-input" data-i="${i}" value="${esc(n)}" maxlength="24"
                placeholder="Team ${i + 1}" autocomplete="off" enterkeyhint="done">
         ${setupDraft.names.length > 2 ? `<button class="btn ghost small remove" data-i="${i}" aria-label="Remove team">✕</button>` : ''}
@@ -267,6 +302,7 @@
     const names = setupDraft.names.map((n, i) => n.trim() || `Team ${i + 1}`);
     setupDraft.names = names;
     state = newGame(names, setupDraft.usePoints);
+    shownMarks = null;
     save(STATE_KEY, state);
     // Assigning the same hash fires no hashchange, so route directly in that case.
     if (location.hash === '#game') route(); else location.hash = 'game';
@@ -275,10 +311,12 @@
   // ---------- game ----------
   function renderGame() {
     const team = state.teams[state.turn];
+    const color = teamColor(state.turn);
+    document.getElementById('game').style.setProperty('--team', color);
     $('turn-label').innerHTML = state.winner === null
       ? `<span class="who">${esc(team.name)}</span><span class="round">Round ${state.round}</span>`
       : `<span class="who">Game over</span>`;
-    $('board').innerHTML = boardHtml({ showPoints: state.usePoints });
+    $('board').innerHTML = boardHtml({ showPoints: state.usePoints, before: marksBefore(), showMpr: true });
 
     $('dart-dots').innerHTML = Array.from({ length: DARTS_PER_TURN }, (_, i) =>
       `<span class="dot${i < state.darts.length ? ' used' : ''}"></span>`).join('');
@@ -292,7 +330,7 @@
         return `<button class="hit m${m}" data-t="${t}" data-m="${m}">${txt}</button>`;
       }).join('');
       return `<div class="pad-row${dead ? ' dead' : ''}">
-        <div class="pad-label">${label(t)}<span class="pad-mine">${markSvg(mine)}</span></div>
+        <div class="pad-label"><span>${label(t)}</span><span class="pad-mine">${markSvg(mine)}</span></div>
         <div class="pad-btns${t === 25 ? ' bull' : ''}">${buttons}</div>
       </div>`;
     }).join('');
@@ -303,17 +341,40 @@
     $('next').disabled = state.winner !== null;
     $('undo').disabled = state.history.length === 0;
 
+    const wasHidden = $('winner').hidden;
     $('winner').hidden = state.winner === null;
-    if (state.winner !== null) $('winner-name').textContent = state.teams[state.winner].name;
+    if (state.winner !== null) {
+      $('winner-name').textContent = state.teams[state.winner].name;
+      $('winner-name').style.color = teamColor(state.winner);
+      $('winner-stats').innerHTML = `<div class="ws-row ws-head"><span></span><span>Closed</span><span>MPR</span>${state.usePoints ? '<span>Pts</span>' : ''}</div>` +
+        state.teams.map((t, i) => `<div class="ws-row${i === state.winner ? ' ws-win' : ''}">
+          <span><i class="chip" style="background:${teamColor(i)}"></i>${esc(t.name)}</span>
+          <span>${TARGETS.filter((x) => t.marks[x] >= 3).length}/7</span><span>${mpr(i)}</span>${state.usePoints ? `<span>${t.points}</span>` : ''}
+        </div>`).join('') + `<div class="ws-foot">${state.round} round${state.round === 1 ? '' : 's'}</div>`;
+      if (wasHidden) { confetti(); $('turn-banner').classList.remove('show'); clearTimeout(flashTimer); }
+    }
+  }
+
+  function confetti() {
+    const box = $('confetti');
+    const colors = [...TEAM_COLORS, '#2fa36b', '#f4f1e6'];
+    box.innerHTML = Array.from({ length: 60 }, (_, i) => {
+      const left = Math.random() * 100, delay = Math.random() * 0.6, dur = 1.8 + Math.random() * 1.4;
+      const rot = Math.round(Math.random() * 720 - 360), drift = Math.round(Math.random() * 120 - 60);
+      return `<i style="left:${left}%;background:${colors[i % colors.length]};animation-delay:${delay}s;animation-duration:${dur}s;--rot:${rot}deg;--drift:${drift}px"></i>`;
+    }).join('');
   }
 
   let flashTimer;
   function flashTurn() {
-    document.body.classList.remove('flash');
-    void document.body.offsetWidth;
-    document.body.classList.add('flash');
+    const banner = $('turn-banner');
+    banner.textContent = `${state.teams[state.turn].name} to throw`;
+    banner.style.setProperty('--team', teamColor(state.turn));
+    banner.classList.remove('show');
+    void banner.offsetWidth;
+    banner.classList.add('show');
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => document.body.classList.remove('flash'), 900);
+    flashTimer = setTimeout(() => banner.classList.remove('show'), 1100);
   }
 
   $('pad').addEventListener('click', (e) => {
@@ -329,8 +390,12 @@
   $('rematch').addEventListener('click', () => {
     // Rotate who throws first so a different team starts.
     const names = state.teams.map((t) => t.name);
+    const colors = state.teams.map((t, i) => (Number.isInteger(t.color) ? t.color : i));
     names.push(names.shift());
-    state = newGame(names, state.usePoints);
+    colors.push(colors.shift());
+    state = newGame(names, state.usePoints, colors);
+    shownMarks = null;
+    $('confetti').innerHTML = '';
     commit();
   });
   $('menu-btn').addEventListener('click', () => {
@@ -350,16 +415,17 @@
     undo,
     next() { if (state && state.winner === null) { advance(true); commit(); } },
     canUndo() { return !!(state && state.history.length); },
+    teamColor,
   };
 
   // ---------- watch ----------
-  function watchBoard() {
+  function watchBoard(before) {
     const team = state.teams[state.turn];
     const status = state.winner !== null
       ? `<span class="w-win">${esc(state.teams[state.winner].name)} wins</span>`
-      : `<span>${esc(team.name)}</span><span class="w-darts">${'●'.repeat(state.darts.length)}${'○'.repeat(DARTS_PER_TURN - state.darts.length)}</span>`;
+      : `<span style="color:${teamColor(state.turn)}">${esc(team.name)}</span><span class="w-darts">${'●'.repeat(state.darts.length)}${'○'.repeat(DARTS_PER_TURN - state.darts.length)}</span>`;
     return `<div class="w-board">
-      ${boardHtml({ showPoints: state.usePoints })}
+      ${boardHtml({ showPoints: state.usePoints, before })}
       <div class="w-status">${status}</div>
     </div>`;
   }
@@ -367,9 +433,10 @@
   function renderWatch() {
     const stage = $('watch-stage');
     stage.className = `watch-stage rot-${watchPrefs.rotation}${watchPrefs.twoSided ? ' two' : ''}`;
+    const before = marksBefore();
     stage.innerHTML = watchPrefs.twoSided
-      ? `<div class="half flip">${watchBoard()}</div><div class="half">${watchBoard()}</div>`
-      : `<div class="half">${watchBoard()}</div>`;
+      ? `<div class="half flip">${watchBoard(before)}</div><div class="half">${watchBoard(before)}</div>`
+      : `<div class="half">${watchBoard(before)}</div>`;
     $('w-mode').textContent = watchPrefs.twoSided ? 'One-sided' : 'Two-sided';
   }
 

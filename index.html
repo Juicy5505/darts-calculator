@@ -17,15 +17,22 @@
 <body>
   <!-- SETUP -->
   <section id="setup" class="screen" hidden>
-    <header class="topbar"><h1>Cricket</h1></header>
+    <header class="hero">
+      <img src="icons/icon.svg" alt="" class="hero-logo" width="56" height="56">
+      <div>
+        <h1>Cricket</h1>
+        <p class="hero-sub">Darts scorekeeper</p>
+      </div>
+    </header>
     <div class="setup-body">
       <label class="field-label">Teams</label>
       <div id="team-inputs"></div>
       <button id="add-team" class="btn ghost">+ Add team</button>
 
       <label class="toggle">
-        <input type="checkbox" id="use-points">
         <span>Play with points</span>
+        <input type="checkbox" id="use-points" role="switch">
+        <span class="switch" aria-hidden="true"></span>
       </label>
       <p class="hint" id="points-hint">No points: first team to close 15–20 and Bull wins.</p>
 
@@ -62,10 +69,14 @@
       <button id="next" class="btn primary">Next team</button>
     </div>
 
+    <div id="turn-banner" class="turn-banner" aria-live="polite"></div>
+
     <div id="winner" class="winner" hidden>
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
       <div class="winner-card">
         <div class="winner-title">Winner</div>
         <div id="winner-name" class="winner-name"></div>
+        <div id="winner-stats" class="winner-stats"></div>
         <div class="winner-actions">
           <button id="undo-win" class="btn">Undo</button>
           <button id="rematch" class="btn primary">Rematch</button>
