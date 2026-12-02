@@ -388,8 +388,8 @@
     try {
       if ('wakeLock' in navigator && !wakeLock) {
         const lock = await navigator.wakeLock.request('screen');
-        // The user may have left Watch while the request was pending.
-        if (location.hash !== '#watch' || !state) { lock.release().catch(() => {}); return; }
+        // Release if the user left Watch, the game vanished, or another request already holds a lock.
+        if (location.hash !== '#watch' || !state || wakeLock) { lock.release().catch(() => {}); return; }
         wakeLock = lock;
         wakeLock.addEventListener('release', () => { wakeLock = null; });
       }
