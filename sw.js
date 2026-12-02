@@ -1,6 +1,6 @@
 // Offline support: cache the app files, serve from cache, refresh in the background.
 const PREFIX = 'cricket-darts-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const LEGACY_CACHE = 'cricket-v1'; // name used by the first release
 const FILES = [
   './',
@@ -16,7 +16,11 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(FILES).then(() => c.add('icons/icon.svg').catch(() => {}))) // logo is optional
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
