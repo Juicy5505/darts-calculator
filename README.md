@@ -4,6 +4,8 @@ A simple scorekeeper for darts Cricket. Enter team names and tap buttons to log 
 
 No install or build step. It's plain HTML, CSS, and JavaScript.
 
+**Live app:** https://cricket-darts-wheat.vercel.app (open it on your phone and add it to your home screen).
+
 ## Run it
 
 - **Locally:** open `index.html` in any browser.
@@ -43,3 +45,18 @@ Open the app in a second tab or window on the same device (for example, `index.h
 - `styles.css`: styling
 - `app.js`: game logic, rendering, Watch view
 - `manifest.webmanifest`, `sw.js`, `icons/`: home-screen install and offline support
+- `ios/CricketDarts/`: native iPhone app (SwiftUI), described below
+
+## Native iPhone app (SwiftUI)
+
+`ios/CricketDarts` is a SwiftUI version with the same rules and screens: Setup, Game (with unlimited undo), and a full-screen Watch board with Rotate and Two-sided modes that keeps the screen awake. Games are saved on the phone, so closing the app doesn't lose them.
+
+To put it on your iPhone (needs a Mac with Xcode 16 or later; a free Apple ID works for your own phone):
+
+1. Open `ios/CricketDarts/CricketDarts.xcodeproj` in Xcode.
+2. Select the **CricketDarts** target → **Signing & Capabilities** → choose your Apple ID under **Team**. If Xcode says the bundle identifier is taken, change `com.juicy5505.CricketDarts` to something unique.
+3. Plug in your iPhone, pick it as the run destination, and press **Run**. The first time, on the phone go to **Settings → General → VPN & Device Management** and trust your developer certificate.
+
+With a free Apple ID, apps installed this way stop opening after 7 days; press Run again to reinstall. A paid Apple Developer account removes that limit and allows TestFlight/App Store distribution.
+
+Requires iOS 17 or later.

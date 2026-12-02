@@ -260,7 +260,8 @@
     setupDraft.names = names;
     state = newGame(names, setupDraft.usePoints);
     save(STATE_KEY, state);
-    location.hash = 'game';
+    // Assigning the same hash fires no hashchange, so route directly in that case.
+    if (location.hash === '#game') route(); else location.hash = 'game';
   });
 
   // ---------- game ----------
@@ -386,7 +387,10 @@
     wakeControls();
     try {
       if ('wakeLock' in navigator && !wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
+        const lock = await navigator.wakeLock.request('screen');
+        // The user may have left Watch while the request was pending.
+        if (location.hash !== '#watch') { lock.release().catch(() => {}); return; }
+        wakeLock = lock;
         wakeLock.addEventListener('release', () => { wakeLock = null; });
       }
     } catch (e) { /* not allowed; fine */ }
@@ -402,8 +406,10 @@
   // ---------- live sync between tabs/windows on this device ----------
   window.addEventListener('storage', (e) => {
     if (e.key === STATE_KEY) {
+      const hadState = !!state;
       state = load(STATE_KEY, null);
-      if (state) render(); else route();
+      // A game appearing (or disappearing) changes which screen shows, so re-route.
+      if (state && hadState) render(); else route();
     } else if (e.key === WATCH_KEY) {
       watchPrefs = load(WATCH_KEY, watchPrefs);
       if (location.hash === '#watch') renderWatch();
