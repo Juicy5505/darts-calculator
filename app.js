@@ -199,14 +199,21 @@
   function route() {
     const hash = location.hash.replace('#', '');
     if (!state || hash === 'setup') {
+      if (window.CricketCam) window.CricketCam.stop();
       show('setup');
       renderSetup();
       releaseWakeLock();
     } else if (hash === 'watch') {
+      if (window.CricketCam) window.CricketCam.stop();
       show('watch');
       renderWatch();
       requestWakeLock();
+    } else if (hash === 'cam') {
+      releaseWakeLock();
+      show('cam');
+      if (window.CricketCam) window.CricketCam.start();
     } else {
+      if (window.CricketCam) window.CricketCam.stop();
       show('game');
       renderGame();
       releaseWakeLock();
@@ -217,6 +224,7 @@
     const hash = location.hash.replace('#', '');
     if (!state) return;
     if (hash === 'watch') renderWatch();
+    else if (hash === 'cam') { if (window.CricketCam) window.CricketCam.render(); }
     else if (hash !== 'setup') renderGame();
   }
 
@@ -260,7 +268,8 @@
     setupDraft.names = names;
     state = newGame(names, setupDraft.usePoints);
     save(STATE_KEY, state);
-    location.hash = 'game';
+    // Assigning the same hash fires no hashchange, so route directly in that case.
+    if (location.hash === '#game') route(); else location.hash = 'game';
   });
 
   // ---------- game ----------
@@ -331,6 +340,17 @@
     location.hash = 'setup';
   });
   $('watch-btn').addEventListener('click', () => { location.hash = 'watch'; });
+  $('cam-btn').addEventListener('click', () => { location.hash = 'cam'; });
+
+  // Bridge for camera.js (auto-scoring) so it scores through the same game logic.
+  window.CricketApp = {
+    get state() { return state; },
+    throwDart,
+    miss,
+    undo,
+    next() { if (state && state.winner === null) { advance(true); commit(); } },
+    canUndo() { return !!(state && state.history.length); },
+  };
 
   // ---------- watch ----------
   function watchBoard() {
@@ -386,7 +406,10 @@
     wakeControls();
     try {
       if ('wakeLock' in navigator && !wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
+        const lock = await navigator.wakeLock.request('screen');
+        // Release if the user left Watch, the game vanished, or another request already holds a lock.
+        if (location.hash !== '#watch' || !state || wakeLock) { lock.release().catch(() => {}); return; }
+        wakeLock = lock;
         wakeLock.addEventListener('release', () => { wakeLock = null; });
       }
     } catch (e) { /* not allowed; fine */ }
@@ -402,8 +425,10 @@
   // ---------- live sync between tabs/windows on this device ----------
   window.addEventListener('storage', (e) => {
     if (e.key === STATE_KEY) {
+      const hadState = !!state;
       state = load(STATE_KEY, null);
-      if (state) render(); else route();
+      // A game appearing (or disappearing) changes which screen shows, so re-route.
+      if (state && hadState) render(); else route();
     } else if (e.key === WATCH_KEY) {
       watchPrefs = load(WATCH_KEY, watchPrefs);
       if (location.hash === '#watch') renderWatch();

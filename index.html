@@ -51,6 +51,7 @@
     <div class="turn-bar">
       <div id="dart-dots" class="dart-dots"></div>
       <div id="turn-log" class="turn-log"></div>
+      <button id="cam-btn" class="btn ghost small cam-btn" title="Score automatically with the camera">📷 Camera</button>
     </div>
 
     <div id="pad" class="pad"></div>
@@ -84,6 +85,34 @@
     </div>
   </section>
 
+  <!-- CAMERA AUTO-SCORE -->
+  <section id="cam" class="screen cam" hidden>
+    <header class="cam-top">
+      <button id="cam-back" class="btn small">Back</button>
+      <div id="cam-status" class="cam-status">Starting camera…</div>
+      <button id="cam-recal" class="btn small">Recalibrate</button>
+    </header>
+    <div class="cam-stage">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <canvas id="cam-overlay"></canvas>
+      <div id="cam-prompt" class="cam-prompt" hidden></div>
+      <div id="cam-toast" class="cam-toast" hidden>
+        <span id="cam-toast-text"></span>
+        <button id="cam-toast-undo" class="btn small">Undo</button>
+      </div>
+    </div>
+    <footer class="cam-bottom">
+      <div class="cam-turn-wrap"><span id="cam-turn" class="cam-turn"></span><span id="cam-dots" class="dart-dots"></span></div>
+      <div class="cam-actions">
+        <button id="cam-adjust" class="btn small">Adjust</button>
+        <button id="cam-undo" class="btn small">Undo</button>
+        <button id="cam-miss" class="btn small">Miss</button>
+        <button id="cam-next" class="btn small primary">Next team</button>
+      </div>
+    </footer>
+  </section>
+
+  <script src="camera.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

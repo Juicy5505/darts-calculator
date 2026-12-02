@@ -4,6 +4,8 @@ A simple scorekeeper for darts Cricket. Enter team names and tap buttons to log 
 
 No install or build step. It's plain HTML, CSS, and JavaScript.
 
+**Live app:** https://cricket-darts-wheat.vercel.app (open it on your phone and add it to your home screen).
+
 ## Run it
 
 - **Locally:** open `index.html` in any browser.
@@ -26,6 +28,17 @@ The app installs to your home screen, opens full screen, and works offline. Inst
 
 Marks: `/` = 1, `X` = 2, circled `X` = closed. A row fades once every team has closed it.
 
+## Camera auto-scoring
+
+Tap **📷 Camera** on the game screen and point your phone at the board (prop it up anywhere it can see the whole board; any angle works).
+
+1. **Calibrate once:** tap the outside edge of the double ring at the top of the **20**, then at the **6** (right), **3** (bottom), and **11** (left). Green rings appear over the board; drag the red dots until they line up, then tap **Done**. The calibration is saved, so you only redo it if the phone moves (**Recalibrate**).
+2. **Throw.** Each new dart is detected when the board settles (about half a second), its tip is located, and the hit is logged for the current team (15–20 and Bull score; anything else counts as a miss). A pop-up shows what was logged with an **Undo** button.
+3. **Pull your darts.** The app notices the board is empty again and, if the team threw fewer than 3 darts, moves to the next team.
+4. **Fix anything by hand:** tap a dart on the screen to log it at that spot, or use Undo / Miss / Next team at the bottom.
+
+Tips: steady phone (a stand or leaning against something), even lighting, and a view where darts don't hide each other. Darts that miss the board can't be seen; tap **Miss** for those. Camera access needs the hosted (https) app; everything is processed on the phone and nothing is uploaded.
+
 ## Watch screen
 
 Tap **Watch** for a full-screen, marks-only board sized to fit the screen.
@@ -42,4 +55,22 @@ Open the app in a second tab or window on the same device (for example, `index.h
 - `index.html`: page layout
 - `styles.css`: styling
 - `app.js`: game logic, rendering, Watch view
+- `camera.js`: camera auto-scoring (calibration, dart detection, tip location)
+- `tests/camera/`: end-to-end test with a synthetic camera video
 - `manifest.webmanifest`, `sw.js`, `icons/`: home-screen install and offline support
+- `ios/CricketDarts/`: native iPhone app (SwiftUI), described below
+
+## Native iPhone app (SwiftUI)
+
+`ios/CricketDarts` is a SwiftUI version with the same rules and screens: Setup, Game (with unlimited undo), and a full-screen Watch board with Rotate and Two-sided modes that keeps the screen awake. Games are saved on the phone, so closing the app doesn't lose them.
+
+To put it on your iPhone (needs a Mac with Xcode 16 or later; a free Apple ID works for your own phone):
+
+1. Open `ios/CricketDarts/CricketDarts.xcodeproj` in Xcode.
+2. Select the **CricketDarts** target → **Signing & Capabilities** → choose your Apple ID under **Team**. If Xcode says the bundle identifier is taken, change `com.juicy5505.CricketDarts` to something unique.
+3. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**, restart when asked, and confirm the prompt after it restarts. (The setting appears after you first connect the phone to Xcode.)
+4. Plug in your iPhone, pick it as the run destination, and press **Run**. The first time, on the phone go to **Settings → General → VPN & Device Management** and trust your developer certificate.
+
+With a free Apple ID, apps installed this way stop opening after 7 days; press Run again to reinstall. A paid Apple Developer account removes that limit and allows TestFlight/App Store distribution.
+
+Requires iOS 17 or later.

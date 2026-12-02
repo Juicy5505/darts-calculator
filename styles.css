@@ -241,3 +241,31 @@ body.flash .turn-label .who { animation: pop 0.9s ease; }
   .watch-controls { gap: 4px; padding: 4px; }
   .watch-controls .btn { padding: 4px 6px; font-size: 11px; }
 }
+
+/* ---------- camera auto-score ---------- */
+.cam-btn { margin-left: auto; white-space: nowrap; padding: 4px 10px; }
+.screen.cam { max-width: none; padding: 0; gap: 0; background: #000; height: 100dvh; min-height: 0; }
+.cam-top, .cam-bottom {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: var(--panel); border-color: var(--line);
+}
+.cam-top { padding-top: max(8px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
+.cam-bottom { flex-direction: column; align-items: stretch; padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.cam-status { flex: 1; text-align: center; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam-stage { position: relative; flex: 1; min-height: 0; }
+.cam-stage video, .cam-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cam-stage video { object-fit: contain; background: #000; }
+.cam-stage canvas { touch-action: none; }
+.cam-prompt {
+  position: absolute; left: 12px; right: 12px; top: 12px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(24,33,28,0.92); border: 1px solid var(--line); font-size: 15px; text-align: center; pointer-events: none;
+}
+.cam-toast {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; background: rgba(24,33,28,0.95); border: 1px solid var(--accent-2);
+  font-weight: 700;
+}
+.cam-toast span { flex: 1; }
+.cam-turn-wrap { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.cam-turn { font-weight: 800; font-size: 18px; color: var(--accent); }
+.cam-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
