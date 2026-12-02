@@ -85,6 +85,7 @@ button { font: inherit; color: inherit; }
 }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
 .hint { color: var(--muted); font-size: 14px; margin: -4px 2px 8px; }
+.install-hint { margin: 4px 2px 0; text-align: center; }
 
 /* ---------- scoreboard (shared by game + watch) ---------- */
 .grid {
