@@ -110,7 +110,7 @@
         team.points += scored;
       }
     }
-    team.counted = (team.counted || 0) + Math.min(m, needed) + (scored ? extra : 0);
+    if (typeof team.counted === 'number') team.counted += Math.min(m, needed) + (scored ? extra : 0);
     state.darts.push({ t, m, scored });
     state.winner = checkWinner();
     if (state.winner === null && state.darts.length >= DARTS_PER_TURN) {
@@ -168,8 +168,10 @@
 
   /** Marks per round: counted marks / rounds this team has started. */
   function mpr(i) {
+    // Games saved before MPR existed have no `counted` total; show a dash rather than a wrong 0.0.
+    if (typeof state.teams[i].counted !== 'number') return '–';
     const rounds = Math.max(1, state.round - (i > state.turn ? 1 : 0));
-    return ((state.teams[i].counted || 0) / rounds).toFixed(1);
+    return (state.teams[i].counted / rounds).toFixed(1);
   }
 
   function esc(s) {
@@ -368,6 +370,7 @@
   let flashTimer;
   function flashTurn() {
     const banner = $('turn-banner');
+    if (!banner) return; // page markup from an older cached version
     banner.textContent = `${state.teams[state.turn].name} to throw`;
     banner.style.setProperty('--team', teamColor(state.turn));
     banner.classList.remove('show');
