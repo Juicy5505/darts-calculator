@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1512">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Cricket Darts</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- SETUP -->
+  <section id="setup" class="screen" hidden>
+    <header class="topbar"><h1>Cricket</h1></header>
+    <div class="setup-body">
+      <label class="field-label">Teams</label>
+      <div id="team-inputs"></div>
+      <button id="add-team" class="btn ghost">+ Add team</button>
+
+      <label class="toggle">
+        <input type="checkbox" id="use-points">
+        <span>Play with points</span>
+      </label>
+      <p class="hint" id="points-hint">No points: first team to close 15–20 and Bull wins.</p>
+
+      <button id="start" class="btn primary big">Start game</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen" hidden>
+    <header class="topbar">
+      <button id="menu-btn" class="btn ghost small">New game</button>
+      <div id="turn-label" class="turn-label"></div>
+      <button id="watch-btn" class="btn ghost small">Watch</button>
+    </header>
+
+    <div id="board" class="board"></div>
+
+    <div class="turn-bar">
+      <div id="dart-dots" class="dart-dots"></div>
+      <div id="turn-log" class="turn-log"></div>
+    </div>
+
+    <div id="pad" class="pad"></div>
+
+    <div class="actions">
+      <button id="undo" class="btn">Undo</button>
+      <button id="miss" class="btn">Miss</button>
+      <button id="next" class="btn primary">Next team</button>
+    </div>
+
+    <div id="winner" class="winner" hidden>
+      <div class="winner-card">
+        <div class="winner-title">Winner</div>
+        <div id="winner-name" class="winner-name"></div>
+        <div class="winner-actions">
+          <button id="undo-win" class="btn">Undo</button>
+          <button id="rematch" class="btn primary">Rematch</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATCH -->
+  <section id="watch" class="screen watch" hidden>
+    <div id="watch-stage" class="watch-stage"></div>
+    <div id="watch-controls" class="watch-controls">
+      <button id="w-rotate" class="btn small" title="Rotate 90°">Rotate</button>
+      <button id="w-mode" class="btn small" title="Show the board twice, facing opposite sides">Two-sided</button>
+      <button id="w-full" class="btn small">Fullscreen</button>
+      <button id="w-exit" class="btn small">Exit</button>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
