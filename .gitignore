@@ -2,3 +2,6 @@
 .idea
 .vscode
 *.sw*
+tests/camera/*.y4m
+tests/camera/*.json
+tests/camera/*.png

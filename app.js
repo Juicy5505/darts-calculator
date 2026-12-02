@@ -199,14 +199,21 @@
   function route() {
     const hash = location.hash.replace('#', '');
     if (!state || hash === 'setup') {
+      if (window.CricketCam) window.CricketCam.stop();
       show('setup');
       renderSetup();
       releaseWakeLock();
     } else if (hash === 'watch') {
+      if (window.CricketCam) window.CricketCam.stop();
       show('watch');
       renderWatch();
       requestWakeLock();
+    } else if (hash === 'cam') {
+      releaseWakeLock();
+      show('cam');
+      if (window.CricketCam) window.CricketCam.start();
     } else {
+      if (window.CricketCam) window.CricketCam.stop();
       show('game');
       renderGame();
       releaseWakeLock();
@@ -217,6 +224,7 @@
     const hash = location.hash.replace('#', '');
     if (!state) return;
     if (hash === 'watch') renderWatch();
+    else if (hash === 'cam') { if (window.CricketCam) window.CricketCam.render(); }
     else if (hash !== 'setup') renderGame();
   }
 
@@ -332,6 +340,17 @@
     location.hash = 'setup';
   });
   $('watch-btn').addEventListener('click', () => { location.hash = 'watch'; });
+  $('cam-btn').addEventListener('click', () => { location.hash = 'cam'; });
+
+  // Bridge for camera.js (auto-scoring) so it scores through the same game logic.
+  window.CricketApp = {
+    get state() { return state; },
+    throwDart,
+    miss,
+    undo,
+    next() { if (state && state.winner === null) { advance(true); commit(); } },
+    canUndo() { return !!(state && state.history.length); },
+  };
 
   // ---------- watch ----------
   function watchBoard() {
