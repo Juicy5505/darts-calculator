@@ -23,6 +23,13 @@
   const WATCH_R = 225;         // mm: watch out to the number ring (dart bodies stick out past the double)
 
   const $ = (id) => document.getElementById(id);
+  // Overlay colours come from the design tokens in styles.css.
+  const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  // Plain rgba() so every canvas implementation accepts it.
+  const withAlpha = (color, a) => {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+    return m ? `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${a})` : color;
+  };
 
   // ---------------- maths ----------------
   /** Solve the 3x3 homography (h33 = 1) mapping 4 src points to 4 dst points. */
@@ -438,7 +445,7 @@
 
     if (Hb2n && mode !== 'calibrate') {
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(47,163,107,0.9)';
+      ctx.strokeStyle = withAlpha(css('--color-success', '#2fa36b'), 0.9);
       for (const rad of [R.innerBull, R.outerBull, R.trebleIn, R.trebleOut, R.doubleIn, R.doubleOut]) {
         ctx.beginPath();
         for (let a = 0; a <= 64; a++) {
@@ -448,7 +455,7 @@
         }
         ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(47,163,107,0.5)';
+      ctx.strokeStyle = withAlpha(css('--color-success', '#2fa36b'), 0.5);
       for (let i = 0; i < 20; i++) {
         const t = ((i * 18 + 9) * Math.PI) / 180;
         const [ax, ay] = toScreen(r, apply(Hb2n, R.outerBull * Math.sin(t), -R.outerBull * Math.cos(t)));
@@ -457,16 +464,16 @@
       }
       // label the 20 so orientation is obvious
       const [lx, ly] = toScreen(r, apply(Hb2n, 0, -R.doubleOut - 14));
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = css('--on-primary', '#fff'); ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('20', lx, ly);
     }
 
     const handles = mode === 'calibrate' ? draft : mode === 'adjust' ? calPoints : [];
     (handles || []).forEach((p, i) => {
       const [sx, sy] = toScreen(r, p);
-      ctx.fillStyle = 'rgba(232,71,59,0.9)';
+      ctx.fillStyle = withAlpha(css('--color-primary', '#e8473b'), 0.9);
       ctx.beginPath(); ctx.arc(sx, sy, mode === 'adjust' ? 12 : 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = css('--on-primary', '#fff'); ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(i + 1), sx, sy);
     });
 
@@ -474,9 +481,9 @@
     markers = markers.filter((m) => m.until > now);
     for (const m of markers) {
       const [sx, sy] = toScreen(r, m.p);
-      ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 3;
+      ctx.strokeStyle = css('--marker', '#ffd400'); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#ffd400'; ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'left';
+      ctx.fillStyle = css('--marker', '#ffd400'); ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'left';
       ctx.fillText(m.label, sx + 14, sy);
     }
   }
