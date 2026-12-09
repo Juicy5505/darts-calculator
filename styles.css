@@ -137,7 +137,7 @@ button { font: inherit; color: inherit; }
   font-size: var(--fs-lg);
   padding: var(--space-3);
 }
-.team-input:focus { outline: 2px solid var(--team, var(--color-primary)); outline-offset: -1px; }
+.team-input:focus:not(:focus-visible) { outline: 2px solid var(--team, var(--color-primary)); outline-offset: -1px; }
 .toggle {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md);
@@ -209,8 +209,8 @@ button { font: inherit; color: inherit; }
 .board .cell.marks, .board .cell.num { height: 30px; }
 
 /* ---------- game ---------- */
-.turn-label { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.turn-label .who { font-weight: 800; font-size: var(--fs-lg); color: var(--team, var(--color-primary)); max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.turn-label { display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-width: 0; }
+.turn-label .who { font-weight: 800; font-size: var(--fs-lg); color: var(--team, var(--color-primary)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .turn-label .round { color: var(--muted); font-size: var(--fs-xs); }
 
 .turn-banner {
@@ -380,6 +380,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- camera auto-score ---------- */
 .topbar-right { display: flex; gap: var(--space-2); }
+.topbar > .btn, .topbar-right > .btn { flex: none; white-space: nowrap; }
 .icon-btn { width: var(--touch-min); padding: 0; font-size: var(--fs-lg); line-height: 1; }
 .screen.cam { max-width: none; padding: 0; gap: 0; background: var(--watch-bg); height: 100dvh; min-height: 0; }
 .cam-top, .cam-bottom {
