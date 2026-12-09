@@ -56,6 +56,8 @@ Open the app in a second tab or window on the same device (for example, `index.h
 - `styles.css`: styling
 - `app.js`: game logic, rendering, Watch view
 - `camera.js`: camera auto-scoring (calibration, dart detection, tip location)
+- Design tokens (colours, type, spacing, radius, motion) live in `:root` at the top of `styles.css`; use them instead of raw values
+- `decisions.md`: why things are the way they are (newest first)
 - `tests/camera/`: end-to-end test with a synthetic camera video
 - `manifest.webmanifest`, `sw.js`, `icons/`: home-screen install and offline support
 - `ios/CricketDarts/`: native iPhone app (SwiftUI), described below

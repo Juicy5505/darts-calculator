@@ -1,6 +1,6 @@
 // Offline support: cache the app files, serve from cache, refresh in the background.
 const PREFIX = 'cricket-darts-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v5';
 const LEGACY_CACHE = 'cricket-v1'; // name used by the first release
 const FILES = [
   './',

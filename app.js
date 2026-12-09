@@ -8,7 +8,12 @@
   const MAX_TEAMS = 4;
   const DARTS_PER_TURN = 3;
 
-  const TEAM_COLORS = ['#e8473b', '#3a9bdc', '#e5a93b', '#a970e6']; // red, blue, amber, purple
+  // Design tokens live in styles.css (:root); read them here so colours have one home.
+  const rootStyle = getComputedStyle(document.documentElement);
+  const token = (name, fallback) => rootStyle.getPropertyValue(name).trim() || fallback;
+  const TEAM_COLORS = [ // red, blue, amber, purple
+    token('--team-1', '#e8473b'), token('--team-2', '#3a9bdc'), token('--team-3', '#e5a93b'), token('--team-4', '#a970e6'),
+  ];
   const $ = (id) => document.getElementById(id);
   // A team keeps its colour through rematches (stored as `color` on the team); setup chips use position.
   const teamColor = (i) => {
@@ -359,7 +364,7 @@
 
   function confetti() {
     const box = $('confetti');
-    const colors = [...TEAM_COLORS, '#2fa36b', '#f4f1e6'];
+    const colors = [...TEAM_COLORS, token('--color-success', '#2fa36b'), token('--chalk', '#f4f1e6')];
     box.innerHTML = Array.from({ length: 60 }, (_, i) => {
       const left = Math.random() * 100, delay = Math.random() * 0.6, dur = 1.8 + Math.random() * 1.4;
       const rot = Math.round(Math.random() * 720 - 360), drift = Math.round(Math.random() * 120 - 60);
